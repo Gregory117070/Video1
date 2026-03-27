@@ -1,0 +1,1479 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carbohidratos — Bioquímica 🎬</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070b14;
+  --surface: #0d1524;
+  --card: #111c2e;
+  --teal: #00e5c4;
+  --amber: #ffc43d;
+  --coral: #ff6b6b;
+  --lavender: #b388ff;
+  --mint: #69ffb4;
+  --blue: #4fc3f7;
+  --text: #e8f4fd;
+  --muted: #7a9bb5;
+  --border: rgba(0,229,196,0.15);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ── PLAYER SHELL ── */
+#player {
+  width: 100vw; height: 100vh;
+  display: flex; flex-direction: column;
+  position: relative;
+}
+
+/* PROGRESS BAR */
+#progress-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.08);
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+}
+#progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--amber));
+  width: 0%;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 8px var(--teal);
+}
+
+/* SLIDE CONTAINER */
+#slides {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 40px 60px;
+  opacity: 0;
+  transform: translateX(60px) scale(0.97);
+  transition: opacity 0.55s cubic-bezier(.4,0,.2,1), transform 0.55s cubic-bezier(.4,0,.2,1);
+  pointer-events: none;
+}
+.slide.active {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  pointer-events: all;
+}
+.slide.exit {
+  opacity: 0;
+  transform: translateX(-60px) scale(0.97);
+}
+
+/* ── CONTROLS ── */
+#controls {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 32px;
+  background: rgba(13,21,36,0.95);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 10;
+}
+.ctrl-btn {
+  background: rgba(0,229,196,0.1);
+  border: 1px solid rgba(0,229,196,0.3);
+  color: var(--teal);
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.ctrl-btn:hover { background: rgba(0,229,196,0.2); transform: scale(1.1); }
+#play-btn { width:52px; height:52px; font-size:20px; }
+#slide-counter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--muted);
+  margin-left: auto;
+}
+#speed-select {
+  background: rgba(0,229,196,0.1);
+  border: 1px solid rgba(0,229,196,0.2);
+  color: var(--teal);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+}
+#topic-label {
+  font-size: 11px; color: var(--muted);
+  letter-spacing: 1px; text-transform: uppercase;
+  max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#timer-ring {
+  width: 42px; height: 42px;
+  position: relative;
+}
+#timer-ring svg {
+  transform: rotate(-90deg);
+}
+#timer-arc {
+  stroke: var(--teal);
+  stroke-dasharray: 110;
+  stroke-dashoffset: 110;
+  transition: stroke-dashoffset 0.1s linear;
+  filter: drop-shadow(0 0 4px var(--teal));
+}
+
+/* ── TYPOGRAPHY HELPERS ── */
+.slide-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  letter-spacing: 3px;
+  text-align: center;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.slide-subtitle {
+  font-size: clamp(0.8rem, 1.5vw, 1rem);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-bottom: 28px;
+  text-align: center;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 28px;
+  width: 100%;
+  max-width: 820px;
+}
+.card-sm { max-width: 600px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width:100%; max-width:880px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; width:100%; max-width:940px; }
+.pill {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.pill-teal { background: rgba(0,229,196,0.15); color: var(--teal); border:1px solid rgba(0,229,196,0.3); }
+.pill-amber { background: rgba(255,196,61,0.15); color: var(--amber); border:1px solid rgba(255,196,61,0.3); }
+.pill-coral { background: rgba(255,107,107,0.15); color: var(--coral); border:1px solid rgba(255,107,107,0.3); }
+.pill-lav { background: rgba(179,136,255,0.15); color: var(--lavender); border:1px solid rgba(179,136,255,0.3); }
+.pill-mint { background: rgba(105,255,180,0.15); color: var(--mint); border:1px solid rgba(105,255,180,0.3); }
+.pill-blue { background: rgba(79,195,247,0.15); color: var(--blue); border:1px solid rgba(79,195,247,0.3); }
+
+.tag { font-size: 11px; font-weight: 800; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+.tag-teal { color: var(--teal); }
+.tag-amber { color: var(--amber); }
+.tag-coral { color: var(--coral); }
+.tag-lav { color: var(--lavender); }
+.tag-mint { color: var(--mint); }
+.tag-blue { color: var(--blue); }
+
+ul.styled { list-style: none; padding: 0; }
+ul.styled li {
+  padding: 5px 0 5px 20px;
+  position: relative;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+ul.styled li::before {
+  content: '▸';
+  position: absolute; left: 0;
+  color: var(--teal);
+}
+.formula {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(0,229,196,0.08);
+  border: 1px solid rgba(0,229,196,0.2);
+  color: var(--teal);
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  display: inline-block;
+}
+.highlight { color: var(--amber); font-weight: 800; }
+.highlight-teal { color: var(--teal); font-weight: 800; }
+.highlight-coral { color: var(--coral); font-weight: 800; }
+.highlight-lav { color: var(--lavender); font-weight: 800; }
+.big-num {
+  font-family: 'Bebas Neue';
+  font-size: 3rem;
+  color: var(--teal);
+  line-height: 1;
+}
+.body-text { font-size: 0.9rem; line-height: 1.65; color: var(--text); }
+.body-sm { font-size: 0.82rem; line-height: 1.6; color: #b0c8e0; }
+.divider {
+  width: 60px; height: 3px;
+  background: linear-gradient(90deg, var(--teal), transparent);
+  border-radius: 2px;
+  margin: 10px auto 18px;
+}
+
+/* BG DECO */
+.bg-deco {
+  position: absolute; inset: 0;
+  overflow: hidden; pointer-events: none; z-index: -1;
+}
+.bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.07;
+}
+
+/* REACTION ARROW */
+.rxn-arrow {
+  font-size: 1.4rem; color: var(--amber);
+  margin: 0 8px; vertical-align: middle;
+}
+.rxn-row {
+  display: flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  margin: 8px 0;
+}
+.rxn-box {
+  background: rgba(255,196,61,0.1);
+  border: 1px solid rgba(255,196,61,0.25);
+  padding: 5px 12px;
+  border-radius: 8px;
+  color: var(--amber);
+}
+.rxn-enzyme {
+  font-size: 0.7rem;
+  color: var(--coral);
+  font-style: italic;
+  text-align: center;
+  margin-top: -4px;
+  margin-bottom: 4px;
+}
+
+/* TABLE */
+.bio-table { width:100%; border-collapse:collapse; font-size:0.78rem; }
+.bio-table th {
+  background: rgba(0,229,196,0.12);
+  color: var(--teal);
+  padding: 8px 10px;
+  text-align: left;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(0,229,196,0.2);
+}
+.bio-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: var(--text);
+  vertical-align: top;
+}
+.bio-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* TITLE SCREEN SPECIAL */
+#slide-0 {
+  background: radial-gradient(ellipse at center, #0d1e35 0%, #070b14 70%);
+}
+.hero-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: clamp(4rem, 10vw, 7rem);
+  letter-spacing: 8px;
+  background: linear-gradient(135deg, var(--teal) 0%, #00b8ff 40%, var(--amber) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-align: center;
+  line-height: 0.9;
+  filter: drop-shadow(0 0 30px rgba(0,229,196,0.3));
+}
+.hero-sub {
+  font-size: 1rem; letter-spacing: 4px;
+  color: var(--muted); text-transform: uppercase;
+  margin-top: 16px; text-align: center;
+}
+.hex-grid {
+  position: absolute; inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52'%3E%3Cpolygon points='30,1 58,16 58,36 30,51 2,36 2,16' fill='none' stroke='%2300e5c4' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 60px 52px;
+}
+
+/* anim stagger */
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+.slide.active .anim-1 { animation: fadeUp 0.5s ease both 0.1s; }
+.slide.active .anim-2 { animation: fadeUp 0.5s ease both 0.25s; }
+.slide.active .anim-3 { animation: fadeUp 0.5s ease both 0.4s; }
+.slide.active .anim-4 { animation: fadeUp 0.5s ease both 0.55s; }
+.slide.active .anim-5 { animation: fadeUp 0.5s ease both 0.7s; }
+.slide.active .anim-6 { animation: fadeUp 0.5s ease both 0.85s; }
+
+/* GLOWING BORDER */
+.glow-card {
+  box-shadow: 0 0 0 1px rgba(0,229,196,0.2), 0 4px 24px rgba(0,229,196,0.08);
+}
+
+/* STEP boxes */
+.step-box {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 12px 16px;
+  background: rgba(0,229,196,0.05);
+  border-left: 3px solid var(--teal);
+  border-radius: 0 10px 10px 0;
+  margin-bottom: 8px;
+}
+.step-num {
+  font-family: 'Bebas Neue';
+  font-size: 1.8rem;
+  color: var(--teal);
+  line-height: 1;
+  min-width: 30px;
+}
+
+/* EXAM badge */
+.exam-badge {
+  background: linear-gradient(135deg, rgba(255,196,61,0.2), rgba(255,107,107,0.15));
+  border: 1px solid rgba(255,196,61,0.4);
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--amber);
+  text-align: center;
+  margin-top: 12px;
+}
+.exam-badge::before { content: "📝 PREGUNTA DE EXAMEN: "; }
+
+/* SLIDE SCROLL (for long content) */
+.slide-scroll {
+  overflow-y: auto;
+  max-height: calc(100vh - 120px);
+  width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  padding-bottom: 10px;
+}
+.slide-scroll::-webkit-scrollbar { width: 4px; }
+.slide-scroll::-webkit-scrollbar-track { background: transparent; }
+.slide-scroll::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 2px; }
+
+/* THUMBNAIL STRIP */
+#thumb-strip {
+  position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 5px; opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  z-index: 20;
+  background: rgba(7,11,20,0.9);
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+#thumb-strip.show { opacity:1; pointer-events:all; }
+.thumb-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.thumb-dot.cur { background: var(--teal); box-shadow: 0 0 6px var(--teal); transform: scale(1.3); }
+</style>
+</head>
+<body>
+
+<div id="player">
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+
+  <div id="slides">
+
+    <!-- ═══════════════════════ SLIDE 0: TÍTULO ═══════════════════════ -->
+    <div class="slide active" id="slide-0" data-topic="Título">
+      <div class="hex-grid"></div>
+      <div class="bg-deco">
+        <div class="bg-blob" style="width:500px;height:500px;background:#00e5c4;top:-100px;left:-100px;"></div>
+        <div class="bg-blob" style="width:400px;height:400px;background:#ffc43d;bottom:-80px;right:-60px;"></div>
+      </div>
+      <div class="hero-title anim-1">CARBOHIDRATOS</div>
+      <div class="hero-sub anim-2">Bioquímica · Primer Año de Odontología</div>
+      <div class="divider anim-3"></div>
+      <div class="anim-4" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px;">
+        <span class="pill pill-teal">Monosacáridos</span>
+        <span class="pill pill-amber">Disacáridos</span>
+        <span class="pill pill-coral">Polisacáridos</span>
+        <span class="pill pill-lav">Glicólisis</span>
+        <span class="pill pill-blue">Gluconeogénesis</span>
+        <span class="pill pill-mint">Glucógeno</span>
+      </div>
+      <div class="anim-5" style="margin-top:28px;font-size:0.82rem;color:var(--muted);text-align:center;">
+        Duglaris Ron · Prof. Jorge Ñañez · 36 diapositivas
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 1: INTRO ═══════════════════════ -->
+    <div class="slide" data-topic="Introducción">
+      <div class="bg-deco"><div class="bg-blob" style="width:350px;height:350px;background:#00e5c4;top:50%;left:10%;transform:translateY(-50%);"></div></div>
+      <div class="slide-title anim-1" style="color:var(--teal);">¿Qué son?</div>
+      <div class="slide-subtitle anim-2">Definición y características</div>
+      <div class="card glow-card anim-3" style="max-width:820px;">
+        <div class="body-text" style="text-align:center;margin-bottom:18px;">La bioquímica utiliza <span class="highlight">4 macromoléculas</span> para lograr la supervivencia del organismo:<br>
+        <span class="highlight-teal">Carbohidratos · Lípidos · Proteínas · Ácidos Nucleicos</span><br>
+        <span class="body-sm">Todas trabajan en conjunto; una reacción depende de otra.</span></div>
+        <div class="grid-2">
+          <div>
+            <div class="tag tag-teal">También llamados</div>
+            <ul class="styled">
+              <li>Hidratos de carbono</li><li>Glúcidos</li>
+              <li>Azúcares</li><li>Sacáridos</li>
+            </ul>
+          </div>
+          <div>
+            <div class="tag tag-amber">Características</div>
+            <ul class="styled">
+              <li>Elementos: C, O, H (+ N, S, etc.)</li>
+              <li>Fórmula: <span class="formula">(CH₂O)n</span>, n &gt; 3</li>
+              <li>Aldehídos o cetonas polihidroxilados</li>
+              <li>Productos de <b>hidrólisis</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="card anim-4" style="max-width:820px;margin-top:12px;text-align:center;">
+        <div class="tag tag-coral">Fuentes alimenticias</div>
+        <div class="body-sm" style="margin-top:6px;">Cereales · Harinas · Frutas · Legumbres · Granos · Lácteos</div>
+        <div style="margin-top:10px;font-size:1.6rem;font-family:'Bebas Neue';color:var(--amber);">55 – 65%</div>
+        <div class="body-sm">de nuestro plato alimenticio</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 2: FUNCIONES ═══════════════════════ -->
+    <div class="slide" data-topic="Funciones">
+      <div class="slide-title anim-1" style="color:var(--amber);">Funciones</div>
+      <div class="slide-subtitle anim-2">8 roles fundamentales</div>
+      <div class="slide-scroll anim-3">
+        <div class="grid-2" style="max-width:860px;">
+          <div class="step-box"><div class="step-num">1</div><div><b>Fuente de energía</b><br><span class="body-sm">Consumo inmediato — depende de lo que comemos</span></div></div>
+          <div class="step-box" style="border-color:var(--amber);"><div class="step-num" style="color:var(--amber);">2</div><div><b>Reserva energética</b><br><span class="body-sm">Glucógeno (animales) · Almidón (plantas)</span></div></div>
+          <div class="step-box" style="border-color:var(--coral);"><div class="step-num" style="color:var(--coral);">3</div><div><b>Elementos estructurales</b><br><span class="body-sm">Celulosa · Quitina</span></div></div>
+          <div class="step-box" style="border-color:var(--lavender);"><div class="step-num" style="color:var(--lavender);">4</div><div><b>Reconocimiento celular</b><br><span class="body-sm">Intervienen en interacción célula-célula</span></div></div>
+          <div class="step-box" style="border-color:var(--mint);"><div class="step-num" style="color:var(--mint);">5</div><div><b>Macromoléculas</b><br><span class="body-sm">Forman parte de estructuras macromoleculares</span></div></div>
+          <div class="step-box" style="border-color:var(--blue);"><div class="step-num" style="color:var(--blue);">6</div><div><b>Precursores</b><br><span class="body-sm">Aminoácidos · Bases nitrogenadas · Ácidos grasos</span></div></div>
+          <div class="step-box" style="border-color:#ff9800;"><div class="step-num" style="color:#ff9800;">7</div><div><b>Antígenos sanguíneos</b><br><span class="body-sm">Determinan los grupos sanguíneos</span></div></div>
+          <div class="step-box" style="border-color:var(--coral);background:rgba(255,107,107,0.08);"><div class="step-num" style="color:var(--coral);">🦷</div><div><b>Importancia odontológica</b><br><span class="body-sm">Precursores de bacterias bucales → PEC → biopelícula<br><span class="highlight-coral">Son los principales productores cariogénicos</span></span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 3: CLASIFICACIÓN ═══════════════════════ -->
+    <div class="slide" data-topic="Clasificación">
+      <div class="slide-title anim-1" style="color:var(--lavender);">Clasificación</div>
+      <div class="slide-subtitle anim-2">Según número de unidades de azúcar</div>
+      <div class="grid-2 anim-3" style="max-width:880px;align-items:start;">
+        <div class="card glow-card" style="border-color:rgba(0,229,196,0.25);">
+          <div class="tag tag-teal">1. Monosacáridos (Osas)</div>
+          <div class="body-sm" style="margin:6px 0 10px;">Una sola molécula</div>
+          <div style="padding-left:14px;">
+            <div class="pill pill-teal" style="margin-bottom:6px;">1.1 Simples</div>
+            <ul class="styled" style="margin-left:10px;margin-bottom:10px;">
+              <li>Triosas (3C)</li><li>Tetrosas (4C)</li><li>Pentosas (5C)</li>
+            </ul>
+            <div class="pill pill-amber" style="margin-bottom:6px;">1.2 Derivados</div>
+            <ul class="styled" style="margin-left:10px;">
+              <li>Aminoazúcares</li><li>Azúcares alcoholes</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card glow-card" style="border-color:rgba(255,196,61,0.25);">
+          <div class="tag tag-amber">2. Ósidos (varios monosacáridos)</div>
+          <div style="padding-left:8px;margin-top:8px;">
+            <div class="pill pill-teal" style="margin-bottom:6px;">2.1 Holósidos</div>
+            <ul class="styled" style="margin-left:10px;margin-bottom:8px;">
+              <li><b>Oligosacáridos</b> (2–10): Disacáridos, Trisacáridos</li>
+              <li><b>Polisacáridos</b> (&gt;10): Homo- y Hetero-</li>
+            </ul>
+            <div class="pill pill-coral" style="margin-bottom:6px;">2.2 Heterósidos</div>
+            <ul class="styled" style="margin-left:10px;">
+              <li>+ Proteínas → <b>Glucoproteínas</b></li>
+              <li>+ Lípidos → <b>Glucolípidos</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 4: GRUPOS FUNCIONALES ═══════════════════════ -->
+    <div class="slide" data-topic="Grupos Funcionales / Monosacáridos">
+      <div class="slide-title anim-1" style="color:var(--teal);">Monosacáridos</div>
+      <div class="slide-subtitle anim-2">Grupos funcionales y nomenclatura</div>
+      <div class="grid-2 anim-3" style="max-width:860px;align-items:start;">
+        <div class="card">
+          <div class="tag tag-teal">Por tipo de carbonilo</div>
+          <div class="step-box" style="margin-top:10px;">
+            <div style="min-width:28px;color:var(--amber);font-weight:900;font-size:1.1rem;">C=O</div>
+            <div><span class="highlight">Aldosas</span><br><span class="body-sm">Doble enlace en el C1 (aldehído)</span></div>
+          </div>
+          <div class="step-box" style="border-color:var(--coral);">
+            <div style="min-width:28px;color:var(--coral);font-weight:900;font-size:1.1rem;">C=O</div>
+            <div><span style="color:var(--coral);font-weight:700;">Cetosas</span><br><span class="body-sm">Doble enlace en el C2 (cetona)</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tag tag-amber">Por número de carbonos</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+            <div style="text-align:center;flex:1;min-width:70px;padding:10px;background:rgba(0,229,196,0.07);border-radius:10px;">
+              <div class="big-num" style="font-size:2rem;">3C</div><div class="body-sm">Triosas</div>
+            </div>
+            <div style="text-align:center;flex:1;min-width:70px;padding:10px;background:rgba(255,196,61,0.07);border-radius:10px;">
+              <div class="big-num" style="font-size:2rem;color:var(--amber);">4C</div><div class="body-sm">Tetrosas</div>
+            </div>
+            <div style="text-align:center;flex:1;min-width:70px;padding:10px;background:rgba(179,136,255,0.07);border-radius:10px;">
+              <div class="big-num" style="font-size:2rem;color:var(--lavender);">5C</div><div class="body-sm">Pentosas</div>
+            </div>
+            <div style="text-align:center;flex:1;min-width:70px;padding:10px;background:rgba(255,107,107,0.07);border-radius:10px;">
+              <div class="big-num" style="font-size:2rem;color:var(--coral);">6C</div><div class="body-sm">Hexosas</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;padding:10px;background:rgba(0,229,196,0.06);border-radius:8px;text-align:center;">
+            <div class="tag tag-teal">Nomenclatura</div>
+            <div style="font-size:0.9rem;margin-top:4px;">Prefijo (grupo) + Nº de C + sufijo <span class="formula">-osa</span></div>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Ej: <span class="highlight-teal">Aldo + hex + osa = Aldohexosa</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card anim-4" style="max-width:860px;margin-top:12px;padding:12px 20px;">
+        <div class="tag tag-coral">¿Por qué importan los grupos OH?</div>
+        <div class="body-sm" style="margin-top:6px;">Al ser <b>polihidroxilados</b>, forman puentes de hidrógeno con el agua → <span class="highlight-teal">son solubles en agua</span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 5: ISÓMEROS D y L ═══════════════════════ -->
+    <div class="slide" data-topic="Isómeros D y L">
+      <div class="slide-title anim-1" style="color:var(--amber);">Isómeros</div>
+      <div class="slide-subtitle anim-2">Misma fórmula molecular, estructura diferente</div>
+      <div class="grid-2 anim-3" style="max-width:880px;align-items:start;">
+        <div class="card">
+          <div class="tag tag-amber">Isómeros D y L</div>
+          <div class="body-text" style="margin:10px 0 12px;font-size:0.88rem;">El <b>penúltimo OH</b> cambia de posición al recibir luz:</div>
+          <div style="display:flex;gap:14px;justify-content:center;">
+            <div style="text-align:center;padding:14px 20px;background:rgba(0,229,196,0.1);border-radius:12px;border:1px solid rgba(0,229,196,0.3);">
+              <div style="font-family:'Bebas Neue';font-size:2.5rem;color:var(--teal);">D</div>
+              <div class="body-sm">OH a la <b>derecha</b></div>
+            </div>
+            <div style="text-align:center;padding:14px 20px;background:rgba(255,107,107,0.1);border-radius:12px;border:1px solid rgba(255,107,107,0.3);">
+              <div style="font-family:'Bebas Neue';font-size:2.5rem;color:var(--coral);">L</div>
+              <div class="body-sm">OH a la <b>izquierda</b></div>
+            </div>
+          </div>
+          <div class="exam-badge" style="font-size:0.8rem;margin-top:12px;">Los carbohidratos "L" son absorbidos más rápido</div>
+          <div style="margin-top:10px;font-size:0.8rem;color:var(--muted);">Isómeros D de la ribosa: D-Ribosa · D-Arabinosa · D-Xylosa · D-Lyxosa</div>
+        </div>
+        <div class="card">
+          <div class="tag tag-lav">Tipos de isómeros</div>
+          <div style="margin-top:10px;">
+            <div style="padding:8px;border-left:2px solid var(--teal);margin-bottom:8px;">
+              <b>Constitucionales:</b><br><span class="body-sm">Difieren en el orden de los átomos.<br>Ej: Gliceraldehído, Dihidroxiacetona</span>
+            </div>
+            <div style="padding:8px;border-left:2px solid var(--amber);margin-bottom:8px;">
+              <b>Estereoisómeros:</b><br><span class="body-sm">Mismo orden, diferente disposición espacial</span>
+              <div style="padding:6px 8px;margin-top:6px;">
+                <div style="color:var(--coral);font-size:0.8rem;font-weight:700;">▸ Enantiómeros:</div>
+                <span class="body-sm">Imágenes especulares no superponibles. Ej: D-Gliceraldehído / L-Gliceraldehído</span>
+                <div style="color:var(--lavender);font-size:0.8rem;font-weight:700;margin-top:4px;">▸ Diastereoisómeros:</div>
+                <span class="body-sm">No son imágenes especulares. Ej: D-Altrosa / D-Glucosa</span>
+                <div style="color:var(--mint);font-size:0.8rem;font-weight:700;margin-top:4px;">▸ Epímeros:</div>
+                <span class="body-sm">Difieren en un C asimétrico. Ej: D-Glucosa / D-Manosa</span>
+                <div style="color:var(--amber);font-size:0.8rem;font-weight:700;margin-top:4px;">▸ Anómeros:</div>
+                <span class="body-sm">Difieren en el C anomérico (al cerrarse el anillo). Ej: α-D-glucosa / β-D-glucosa</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 6: CICLIZACIÓN ═══════════════════════ -->
+    <div class="slide" data-topic="Ciclización y Proyecciones">
+      <div class="slide-title anim-1" style="color:var(--mint);">Ciclización</div>
+      <div class="slide-subtitle anim-2">Fischer (lineal) → Haworth (cíclico)</div>
+      <div class="grid-2 anim-3" style="max-width:880px;align-items:start;">
+        <div class="card" style="border-color:rgba(105,255,180,0.25);">
+          <div class="tag tag-mint">Proyección de Fischer (lineal)</div>
+          <ul class="styled" style="margin-top:8px;">
+            <li>Derecha → <span class="highlight-teal">Abajo</span> (en Haworth)</li>
+            <li>Izquierda → <span class="highlight">Arriba</span></li>
+            <li>Grupo terminal → <span class="highlight">Arriba</span></li>
+          </ul>
+          <div style="margin-top:12px;padding:10px;background:rgba(105,255,180,0.07);border-radius:8px;">
+            <div class="tag tag-mint">Formación del anillo</div>
+            <div class="body-sm" style="margin-top:4px;">Azúcares de ≥4C forman ciclos en solución acuosa.<br>Se produce un enlace <b>HEMIACETAL</b> entre el grupo aldehído y el grupo alcohol.<br>El C que se une consigo mismo = <b>carbono anomérico</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tag tag-amber">Alfa vs Beta</div>
+          <div style="display:flex;gap:12px;margin-top:10px;justify-content:center;">
+            <div style="padding:12px 16px;background:rgba(0,229,196,0.1);border-radius:10px;text-align:center;border:1px solid rgba(0,229,196,0.2);">
+              <div style="font-family:'Bebas Neue';font-size:1.8rem;color:var(--teal);">α alfa</div>
+              <div class="body-sm">OH anomérico <b>abajo</b><br>(lado derecho en Fischer)</div>
+            </div>
+            <div style="padding:12px 16px;background:rgba(255,196,61,0.1);border-radius:10px;text-align:center;border:1px solid rgba(255,196,61,0.2);">
+              <div style="font-family:'Bebas Neue';font-size:1.8rem;color:var(--amber);">β beta</div>
+              <div class="body-sm">OH anomérico <b>arriba</b><br>(lado izquierdo en Fischer)</div>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <div class="tag tag-lav">Aldosas</div>
+            <div class="body-sm" style="margin:4px 0 8px;">OH: C5 y C1 → <b>piranosa</b> · OH: C4 y C1 → <b>furanosa</b></div>
+            <div class="tag tag-coral">Cetosas</div>
+            <div class="body-sm" style="margin:4px 0;">OH: C5 y C2 → <b>furanosa</b> · OH: C6 y C2 → <b>piranosa</b></div>
+          </div>
+          <div class="exam-badge" style="font-size:0.78rem;">Siempre unir el C del enlace al penúltimo C al ciclar</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 7: REACCIONES MONOSACÁRIDOS ═══════════════════════ -->
+    <div class="slide" data-topic="Reacciones Químicas de Monosacáridos">
+      <div class="slide-title anim-1" style="color:var(--coral);">Reacciones Químicas</div>
+      <div class="slide-subtitle anim-2">Principales reacciones de monosacáridos</div>
+      <div class="card anim-3" style="max-width:900px;">
+        <div class="slide-scroll" style="max-height:340px;">
+          <table class="bio-table" style="width:100%;">
+            <tr><th>Reacción</th><th>Grupo</th><th>Producto clave</th><th>Función</th></tr>
+            <tr><td><span class="pill pill-teal">Esterificación</span></td><td>Hidroxilo</td><td>Éster fosfórico / acético</td><td>Retención en citoplasma, intermediarios metabólicos</td></tr>
+            <tr><td><span class="pill pill-amber">Sustitución</span></td><td>OH hemiacetal / Hidroxilo</td><td>Ósido, Heterósido, Aminoazúcares</td><td>Parte estructural de heteropolisacáridos</td></tr>
+            <tr><td><span class="pill pill-coral">Oxidación</span></td><td>Carbonilo</td><td>Ácidos aldónicos / urónicos</td><td>Cuantificación, desintoxicación hepática</td></tr>
+            <tr><td><span class="pill pill-lav">Reducción</span></td><td>Carbonilo</td><td>Polialcoholes (sorbitol, galactitol)</td><td>Intermediarios, edulcorantes</td></tr>
+            <tr><td><span class="pill pill-mint">Adición</span></td><td>Carbonilo</td><td>Cianhidrinas, Osazonas</td><td>Síntesis de ósidos, identificación</td></tr>
+            <tr><td><span class="pill pill-blue">Deshidratación</span></td><td>Hidroxilo</td><td>Furfural</td><td>Identificación de monosacáridos</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 8: HEXOSAS ═══════════════════════ -->
+    <div class="slide" data-topic="Hexosas de Importancia Fisiológica">
+      <div class="slide-title anim-1" style="color:var(--amber);">Hexosas</div>
+      <div class="slide-subtitle anim-2">De importancia fisiológica</div>
+      <div class="card anim-3" style="max-width:900px;">
+        <table class="bio-table">
+          <tr><th>Azúcar</th><th>Fuente</th><th>Importancia bioquímica</th><th>Importancia clínica</th></tr>
+          <tr>
+            <td><span class="highlight-teal">D-Glucosa</span></td>
+            <td class="body-sm">Jugos de frutas, almidón, caña, remolacha, maltosa, lactosa</td>
+            <td class="body-sm">Principal combustible metabólico — "azúcar de la sangre"</td>
+            <td class="body-sm">Glucosuria en diabetes mal controlada</td>
+          </tr>
+          <tr>
+            <td><span class="highlight">D-Fructosa</span></td>
+            <td class="body-sm">Frutas, miel, inulina, jarabe de glucosa</td>
+            <td class="body-sm">Se metaboliza vía glucosa o directamente</td>
+            <td class="body-sm">Intolerancia hereditaria → hipoglucemia</td>
+          </tr>
+          <tr>
+            <td><span style="color:var(--coral);font-weight:700;">D-Galactosa</span></td>
+            <td class="body-sm">Hidrólisis de la lactosa</td>
+            <td class="body-sm">Se metaboliza a glucosa; síntesis de lactosa en glándula mamaria; glucolípidos y glucoproteínas</td>
+            <td class="body-sm">Galactosemia hereditaria → cataratas</td>
+          </tr>
+          <tr>
+            <td><span style="color:var(--lavender);font-weight:700;">D-Manosa</span></td>
+            <td class="body-sm">Hidrólisis de gomas</td>
+            <td class="body-sm">Constituyente de glucoproteínas</td>
+            <td class="body-sm">—</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 9: DISACÁRIDOS ═══════════════════════ -->
+    <div class="slide" data-topic="Disacáridos">
+      <div class="slide-title anim-1" style="color:var(--teal);">Disacáridos</div>
+      <div class="slide-subtitle anim-2">Formación de glucósidos y nomenclatura</div>
+      <div class="grid-2 anim-3" style="max-width:880px;align-items:start;">
+        <div class="card">
+          <div class="tag tag-teal">Formación de glucósidos</div>
+          <div class="body-sm" style="margin:8px 0;">Hemiacetal + alcohol → <b>acetal</b> (enlace O-glucosídico)</div>
+          <div style="padding:10px;background:rgba(0,229,196,0.06);border-radius:8px;margin-bottom:10px;">
+            <div class="body-sm">Se produce entre el <b>C anomérico</b> del 1er monosacárido y el <b>C4</b> del 2do → enlace glucosídico</div>
+          </div>
+          <div class="tag tag-amber" style="margin-top:8px;">Carbonos de unión más frecuentes</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <span class="pill pill-teal">1–1</span>
+            <span class="pill pill-amber">1–2</span>
+            <span class="pill pill-coral">1–4 lineal</span>
+            <span class="pill pill-lav">1–6 ramificado</span>
+          </div>
+          <div class="exam-badge" style="font-size:0.75rem;margin-top:10px;">Casi siempre serán "D". 1er sufijo: -SIL · 2do sufijo: -OSA</div>
+        </div>
+        <div class="card">
+          <div class="tag tag-lav">Disacáridos fisiológicos</div>
+          <div style="margin-top:10px;">
+            <div style="padding:8px;border-left:2px solid var(--teal);margin-bottom:8px;">
+              <b>Sacarosa</b><br><span class="body-sm">Glucosa + Fructosa<br>Caña, remolacha, sorgo, frutas<br>Déficit de sacarasa → diarrea y flatulencia</span>
+            </div>
+            <div style="padding:8px;border-left:2px solid var(--amber);margin-bottom:8px;">
+              <b>Lactosa</b><br><span class="body-sm">Galactosa + Glucosa<br>Leche y productos farmacéuticos<br>Déficit de lactasa (alactasia) → intolerancia</span>
+            </div>
+            <div style="padding:8px;border-left:2px solid var(--coral);">
+              <b>Maltosa</b><br><span class="body-sm">Glucosa + Glucosa<br>Hidrólisis enzimática del almidón; cereales germinados</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 10: POLISACÁRIDOS ═══════════════════════ -->
+    <div class="slide" data-topic="Polisacáridos">
+      <div class="slide-title anim-1" style="color:var(--lavender);">Polisacáridos</div>
+      <div class="slide-subtitle anim-2">Características generales y clasificación</div>
+      <div class="grid-2 anim-3" style="max-width:880px;align-items:start;">
+        <div class="card">
+          <div class="tag tag-lav">Características generales</div>
+          <ul class="styled" style="margin-top:8px;">
+            <li>Secuencia de residuos monoméricos = <b>estructura primaria</b></li>
+            <li>Estructuras sencillas: 1 tipo (homo) o pocos tipos (hetero)</li>
+            <li>Longitud <b>indefinida</b> (según requerimientos energéticos)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="tag tag-teal">1. Homopolisacáridos</div>
+          <div style="margin-top:8px;">
+            <div style="color:var(--amber);font-size:0.8rem;font-weight:700;margin-bottom:4px;">DE RESERVA</div>
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <div style="flex:1;padding:10px;background:rgba(0,229,196,0.08);border-radius:8px;text-align:center;">
+                <div style="font-weight:800;color:var(--teal);">Almidón</div>
+                <div class="body-sm">plantas</div>
+              </div>
+              <div style="flex:1;padding:10px;background:rgba(255,196,61,0.08);border-radius:8px;text-align:center;">
+                <div style="font-weight:800;color:var(--amber);">Glucógeno</div>
+                <div class="body-sm">animales</div>
+              </div>
+            </div>
+            <div style="color:var(--coral);font-size:0.8rem;font-weight:700;margin-bottom:4px;">ESTRUCTURALES</div>
+            <div style="display:flex;gap:8px;">
+              <div style="flex:1;padding:10px;background:rgba(255,107,107,0.08);border-radius:8px;text-align:center;">
+                <div style="font-weight:800;color:var(--coral);">Celulosa</div>
+              </div>
+              <div style="flex:1;padding:10px;background:rgba(179,136,255,0.08);border-radius:8px;text-align:center;">
+                <div style="font-weight:800;color:var(--lavender);">Quitina</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 11: ALMIDÓN ═══════════════════════ -->
+    <div class="slide" data-topic="Almidón y Glucógeno">
+      <div class="slide-title anim-1" style="color:var(--amber);">Almidón & Glucógeno</div>
+      <div class="slide-subtitle anim-2">Polisacáridos de reserva energética</div>
+      <div class="grid-2 anim-3" style="max-width:880px;align-items:start;">
+        <div class="card" style="border-color:rgba(255,196,61,0.25);">
+          <div class="tag tag-amber">🌾 Almidón</div>
+          <ul class="styled" style="margin-top:8px;">
+            <li>Polímero de <b>D-glucosa</b></li>
+            <li>Reserva energética de <b>plantas</b></li>
+            <li>Abundante en cereales y papa</li>
+            <li>Compuesto por: <b>Amilosa</b> + <b>Amilopectina</b></li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(0,229,196,0.25);">
+          <div class="tag tag-teal">🫀 Glucógeno</div>
+          <ul class="styled" style="margin-top:8px;">
+            <li>Reserva energética de <b>vertebrados</b></li>
+            <li>Localización: <b>hígado</b> y <b>músculo esquelético</b></li>
+            <li>Enlaces: <span class="formula">α 1-4</span> (lineal) + <span class="formula">α 1-6</span> (ramificado)</li>
+            <li>Dura aproximadamente <span class="highlight">24 horas</span></li>
+          </ul>
+          <div style="margin-top:12px;padding:10px;background:rgba(0,229,196,0.07);border-radius:8px;">
+            <div class="tag tag-teal">Ventajas de la ramificación</div>
+            <ul class="styled" style="margin-top:6px;">
+              <li>↑ Solubilidad del glucógeno</li>
+              <li>↑ Residuos terminales (actúan glucógeno sintasa y fosforilasa)</li>
+              <li>↑ Velocidad de síntesis y degradación</li>
+            </ul>
+          </div>
+          <div style="margin-top:8px;font-size:0.8rem;color:var(--amber);font-weight:700;">Iniciada por: GLUCOGENINA (proteína cebador + enzima)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 12: HETEROPOLISACÁRIDOS ═══════════════════════ -->
+    <div class="slide" data-topic="Heteropolisacáridos y GAGs">
+      <div class="slide-title anim-1" style="color:var(--coral);">Heteropolisacáridos</div>
+      <div class="slide-subtitle anim-2">Glucosaminoglucanos (GAGs)</div>
+      <div class="card anim-3 glow-card" style="max-width:900px;margin-bottom:12px;">
+        <div class="body-sm" style="margin-bottom:10px;">Polímeros de <b>más de un tipo</b> de monosacárido. Forman parte de la <b>matriz extracelular</b>. Repeticiones de un disacárido (aminoazúcar + ácido urónico).</div>
+        <div class="slide-scroll" style="max-height:220px;">
+          <table class="bio-table" style="width:100%;">
+            <tr><th>GAG</th><th>Disacárido 1</th><th>Disacárido 2</th><th>Relevancia</th></tr>
+            <tr><td><span class="highlight-teal">Ác. Hialurónico</span></td><td class="body-sm">Ác. glucurónico</td><td class="body-sm">N-acetilglucosamina</td><td class="body-sm">Más abundante en tejidos periodontales; cicatrización</td></tr>
+            <tr><td><span class="highlight">Condroitín sulfato</span></td><td class="body-sm">Ác. glucurónico</td><td class="body-sm">N-acetilgalactosamina-4-S</td><td class="body-sm">Piel, huesos, tendones, <b>dentina</b></td></tr>
+            <tr><td><span style="color:var(--mint);font-weight:700;">Queratán sulfato</span></td><td class="body-sm">Galactosa</td><td class="body-sm">N-acetilglucosamina-6-S</td><td class="body-sm">Córnea, cartílago</td></tr>
+            <tr><td><span style="color:var(--lavender);font-weight:700;">Dermatán sulfato</span></td><td class="body-sm">Ác. idurónico</td><td class="body-sm">N-acetilgalactosamina-4-S</td><td class="body-sm">Piel, válvulas cardíacas</td></tr>
+            <tr><td><span style="color:var(--coral);font-weight:700;">Heparina</span></td><td class="body-sm">Ác. glucurónico-2S</td><td class="body-sm">N-glucosamina-2S-6S</td><td class="body-sm"><b>Anticoagulante</b></td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card anim-4" style="max-width:900px;padding:12px 20px;">
+        <div class="tag tag-coral">Hialuronidasa (dental)</div>
+        <div class="body-sm" style="margin-top:4px;">HYAL 1,2,3,4 / PH20 — producida por <i>Porphyromonas gingivalis</i> y <i>Propionibacterium</i> — <b>despolimeriza</b> el ác. hialurónico → favorece difusión tisular microbiana</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 13: DIGESTIÓN ═══════════════════════ -->
+    <div class="slide" data-topic="Digestión de Carbohidratos">
+      <div class="slide-title anim-1" style="color:var(--teal);">Digestión</div>
+      <div class="slide-subtitle anim-2">Procesos mecánicos y químicos</div>
+      <div class="card anim-3 glow-card" style="max-width:900px;">
+        <div style="display:flex;gap:20px;align-items:stretch;flex-wrap:wrap;">
+          <div style="flex:1;min-width:180px;">
+            <div class="tag tag-amber">Mecánicos</div>
+            <ul class="styled" style="margin-top:6px;"><li>Masticación</li><li>Movimientos peristálticos</li></ul>
+          </div>
+          <div style="width:1px;background:var(--border);"></div>
+          <div style="flex:2;min-width:280px;">
+            <div class="tag tag-teal">Químicos — por órgano</div>
+            <div style="margin-top:8px;">
+              <div style="padding:8px;border-left:2px solid var(--teal);margin-bottom:6px;">
+                <b style="color:var(--teal);">🦷 Boca</b><br>
+                <span class="body-sm"><b>α-amilasa salival</b> → rompe enlaces α 1-4 del almidón<br>Produce: Maltosa · Maltotriosa · α-dextrinas (5-9 glucosas)</span>
+              </div>
+              <div style="padding:8px;border-left:2px solid var(--muted);margin-bottom:6px;">
+                <b style="color:var(--muted);">Estómago</b><br>
+                <span class="body-sm">pH ácido <b>inhibe</b> la α-amilasa. <span class="highlight-coral">No sucede nada.</span><br>El bolo → <b>Quimo</b> al llegar al intestino</span>
+              </div>
+              <div style="padding:8px;border-left:2px solid var(--amber);margin-bottom:6px;">
+                <b style="color:var(--amber);">🫀 Duodeno — Páncreas</b><br>
+                <span class="body-sm">Células S → <b>secretina</b> → páncreas → <b>α-amilasa pancreática</b> (isoenzima de la salival)<br>→ Oligosacáridos + α-dextrina</span>
+              </div>
+              <div style="padding:8px;border-left:2px solid var(--coral);">
+                <b style="color:var(--coral);">🧬 Vellosidades intestinales (Oligosacaridasas)</b><br>
+                <span class="body-sm"><b>α-glicosidasa:</b> enlaces α 1-4 · <b>α-dextrinasa:</b> enlaces α 1-6<br><b>Lactasa/β-galactosidasa:</b> lactosa · <b>Sacarasa:</b> sacarosa<br><span class="highlight">Todas degradan por hidrólisis</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="exam-badge anim-4" style="max-width:700px;margin-top:12px;font-size:0.78rem;">Déficit de una oligosacaridasa = intolerancia al alimento correspondiente</div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 14: TRANSPORTADORES ═══════════════════════ -->
+    <div class="slide" data-topic="Transportadores de Glucosa">
+      <div class="slide-title anim-1" style="color:var(--amber);">Transportadores GLUT</div>
+      <div class="slide-subtitle anim-2">Absorción intestinal de glucosa</div>
+      <div class="card anim-3 glow-card" style="max-width:900px;">
+        <div style="margin-bottom:10px;font-size:0.85rem;color:var(--muted);">La glucosa es <b>hidrosoluble</b> pero la membrana plasmática es <b>liposoluble</b> → necesita transportadores</div>
+        <div class="slide-scroll" style="max-height:260px;">
+          <table class="bio-table" style="width:100%;">
+            <tr><th>Transportador</th><th>Ubicación</th><th>Km</th><th>Función clave</th></tr>
+            <tr><td><span class="pill pill-teal">GLUT 1</span></td><td class="body-sm">Eritrocitos, BHE, colon, placenta</td><td><span class="formula">1 mM</span></td><td class="body-sm">Captación basal de glucosa</td></tr>
+            <tr><td><span class="pill pill-amber">GLUT 2</span></td><td class="body-sm">Hígado, páncreas, intestino, riñón</td><td><span class="formula">15-20 mM</span></td><td class="body-sm">Remoción del exceso; regula liberación de insulina. Transporta Glc, Fru, Gal</td></tr>
+            <tr><td><span class="pill pill-lav">GLUT 3</span></td><td class="body-sm">Neuronas, placenta, riñón</td><td><span class="formula">1 mM</span></td><td class="body-sm">Captación basal de alta afinidad</td></tr>
+            <tr><td><span class="pill pill-coral">GLUT 4 ★</span></td><td class="body-sm">Músculo, adipocito, corazón</td><td><span class="formula">5 mM</span></td><td class="body-sm"><b>Captación DEPENDIENTE DE INSULINA</b> — único</td></tr>
+            <tr><td><span class="pill pill-mint">GLUT 5</span></td><td class="body-sm">Intestino, testículo, riñón</td><td>—</td><td class="body-sm">Absorción intestinal de <b>fructosa</b></td></tr>
+            <tr><td><span class="pill pill-blue">SGLT 1</span></td><td class="body-sm">Intestino delgado, riñón</td><td>Bajo</td><td class="body-sm">Transporte activo de glucosa/galactosa dependiente de Na⁺. Necesita bomba ATPasa Na-K</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card anim-4" style="max-width:900px;margin-top:10px;padding:10px 18px;">
+        <div class="tag tag-coral">⚠️ Referencia glucosa en sangre</div>
+        <div class="body-sm" style="margin-top:4px;"><span class="formula">4–5 mM</span> &nbsp;|&nbsp; <span class="formula">70–100 mg/dL</span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 15: DESTINO METABÓLICO ═══════════════════════ -->
+    <div class="slide" data-topic="Destino Metabólico de Carbohidratos">
+      <div class="slide-title anim-1" style="color:var(--mint);">Destino Metabólico</div>
+      <div class="slide-subtitle anim-2">Ciclo ayuno-alimentación</div>
+      <div class="grid-2 anim-3" style="max-width:880px;align-items:start;">
+        <div class="card">
+          <div class="tag tag-mint">Almacenamiento del exceso</div>
+          <ul class="styled" style="margin-top:8px;">
+            <li><b>Glucógeno</b> hepático y muscular</li>
+            <li><b>Triglicéridos</b> en tejido adiposo</li>
+            <li>Proteínas tisulares (en menor medida)</li>
+          </ul>
+          <div style="margin-top:12px;">
+            <div class="tag tag-coral">Órganos glucodependientes (solo glucosa)</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+              <span class="pill pill-coral">Cerebro</span>
+              <span class="pill pill-coral">Eritrocitos</span>
+              <span class="pill pill-coral">Córnea</span>
+              <span class="pill pill-coral">Gl. suprarrenales</span>
+              <span class="pill pill-coral">Testículos</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tag tag-amber">Ciclo Ayuno — Alimentación</div>
+          <div style="margin-top:8px;">
+            <div style="padding:8px;border-left:2px solid var(--teal);margin-bottom:8px;">
+              <b style="color:var(--teal);">0–4 h · Post prandial</b><br>
+              <span class="body-sm">Insulina ↑ · Absorción activa de glucosa · Glucogenogénesis</span>
+            </div>
+            <div style="padding:8px;border-left:2px solid var(--amber);margin-bottom:8px;">
+              <b style="color:var(--amber);">4–6 h · Post absortivo</b><br>
+              <span class="body-sm">Glucógeno hepático comienza a degradarse</span>
+            </div>
+            <div style="padding:8px;border-left:2px solid var(--coral);margin-bottom:8px;">
+              <b style="color:var(--coral);">6 h–7 d · Ayuno corto</b><br>
+              <span class="body-sm">Glucogenólisis + inicio de gluconeogénesis</span>
+            </div>
+            <div style="padding:8px;border-left:2px solid var(--lavender);">
+              <b style="color:var(--lavender);">&gt;7 d · Ayuno prolongado</b><br>
+              <span class="body-sm">Gluconeogénesis intensiva; cuerpos cetónicos</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 16: GLICÓLISIS ═══════════════════════ -->
+    <div class="slide" data-topic="Glicólisis">
+      <div class="slide-title anim-1" style="color:var(--teal);">Glicólisis</div>
+      <div class="slide-subtitle anim-2">Ruta catabólica central de la glucosa</div>
+      <div class="card anim-3 glow-card" style="max-width:900px;margin-bottom:12px;">
+        <div style="text-align:center;margin-bottom:14px;">
+          <span class="formula" style="font-size:1rem;">Glucosa (6C) → 2× Piruvato (3C)</span>
+          <div class="body-sm" style="margin-top:6px;">10 reacciones enzimáticas · 3 irreversibles (reguladas)</div>
+        </div>
+        <div class="grid-2">
+          <div style="padding:12px;background:rgba(255,107,107,0.08);border-radius:10px;border:1px solid rgba(255,107,107,0.2);">
+            <div class="tag tag-coral">Anaerobiosis (sin O₂)</div>
+            <div class="big-num" style="color:var(--coral);">2 ATP</div>
+            <div class="body-sm">Músculo y microorganismos<br>→ Fermentación: <b>lactato</b> o <b>etanol</b></div>
+          </div>
+          <div style="padding:12px;background:rgba(0,229,196,0.08);border-radius:10px;border:1px solid rgba(0,229,196,0.2);">
+            <div class="tag tag-teal">Aerobiosis (con O₂)</div>
+            <div class="big-num">30–32 ATP</div>
+            <div class="body-sm">Combustión completa a CO₂ y H₂O<br>(según lanzaderas mitocondriales)</div>
+          </div>
+        </div>
+      </div>
+      <div class="card anim-4" style="max-width:900px;padding:14px 20px;">
+        <div class="tag tag-amber">Fases</div>
+        <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:220px;padding:10px;background:rgba(255,107,107,0.07);border-radius:8px;">
+            <b style="color:var(--coral);">Fase 1 — Inversión energética</b><br>
+            <span class="body-sm">Gasta <b>2 ATP</b> · Glucosa → 2× G3P (gliceraldehido-3-fosfato)</span>
+          </div>
+          <div style="flex:1;min-width:220px;padding:10px;background:rgba(0,229,196,0.07);border-radius:8px;">
+            <b style="color:var(--teal);">Fase 2 — Producción de energía</b><br>
+            <span class="body-sm">Produce <b>4 ATP</b> + equivalentes reductores (NADH) → piruvato</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 17: ENZIMAS GLICÓLISIS ═══════════════════════ -->
+    <div class="slide" data-topic="Enzimas Reguladoras de Glicólisis">
+      <div class="slide-title anim-1" style="color:var(--amber);">Enzimas Reguladoras</div>
+      <div class="slide-subtitle anim-2">3 reacciones irreversibles de la glicólisis</div>
+      <div class="slide-scroll anim-3">
+        <div style="width:100%;max-width:900px;">
+          <div class="rxn-row"><div class="rxn-box">Glucosa + ATP</div><div class="rxn-arrow">→</div><div class="rxn-box">Glucosa-6-fosfato + ADP</div></div>
+          <div class="rxn-enzyme">(Hexoquinasa)</div>
+          <div class="rxn-row" style="margin-top:10px;"><div class="rxn-box">Fructosa-6-P + ATP</div><div class="rxn-arrow">→</div><div class="rxn-box">Fructosa-1,6-bifosfato + ADP</div></div>
+          <div class="rxn-enzyme">(Fosfofructoquinasa-1 — enzima MÁS REGULADA)</div>
+          <div class="rxn-row" style="margin-top:10px;"><div class="rxn-box">Fosfoenolpiruvato + ADP</div><div class="rxn-arrow">→</div><div class="rxn-box">Piruvato + ATP</div></div>
+          <div class="rxn-enzyme">(Piruvato quinasa — isoenzimas L (hígado) y M (músculo/cerebro))</div>
+        </div>
+        <div class="grid-2" style="max-width:900px;margin-top:14px;align-items:start;">
+          <div class="card">
+            <div class="tag tag-amber">Fosfofructoquinasa-1 (alostérica)</div>
+            <ul class="styled" style="margin-top:6px;">
+              <li><span class="highlight-teal">Activan:</span> Fructosa 2,6-bifosfato ⭐, AMP, ADP</li>
+              <li><span class="highlight-coral">Inhiben:</span> ATP, citrato, ácidos grasos</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div class="tag tag-lav">Niveles de regulación</div>
+            <ul class="styled" style="margin-top:6px;">
+              <li><b>Alostérica:</b> segundos/minutos</li>
+              <li><b>Covalente reversible:</b> quinasa agrega P, fosfatasa lo quita<br>
+              <span style="color:var(--teal);font-size:0.8rem;">Glucagón: fosforila (inhibe) · Insulina: desfosforila (activa)</span></li>
+              <li><b>Transcripción:</b> horas/días</li>
+              <li><b>Disponibilidad de NAD⁺</b> (clave en anaerobiosis)</li>
+              <li><b>GLUT4/insulina:</b> regula entrada de glucosa</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 18: DESTINO PIRUVATO ═══════════════════════ -->
+    <div class="slide" data-topic="Destino del Piruvato y Rendimiento Energético">
+      <div class="slide-title anim-1" style="color:var(--coral);">Destino del Piruvato</div>
+      <div class="slide-subtitle anim-2">Vías aeróbica y anaeróbica</div>
+      <div class="grid-2 anim-3" style="max-width:880px;align-items:start;">
+        <div class="card">
+          <div class="tag tag-teal">☀️ Aeróbica (con O₂)</div>
+          <div style="padding:10px;background:rgba(0,229,196,0.07);border-radius:8px;margin-top:8px;text-align:center;">
+            <div class="formula">2 Piruvato → 2 Acetil-CoA</div>
+            <div style="margin-top:6px;font-size:0.8rem;color:var(--muted);">↓ Ciclo de Krebs → Fosforilación oxidativa</div>
+            <div style="margin-top:6px;font-family:'Bebas Neue';font-size:2rem;color:var(--teal);">30–32 ATP</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tag tag-coral">🌙 Anaeróbica (sin O₂)</div>
+          <div style="display:flex;gap:10px;margin-top:8px;">
+            <div style="flex:1;padding:10px;background:rgba(255,107,107,0.08);border-radius:8px;text-align:center;">
+              <b style="color:var(--coral);">Fermentación Láctica</b><br>
+              <span class="body-sm">Músculo y eritrocito<br>Piruvato → Lactato<br>Se regenera NAD⁺</span>
+            </div>
+            <div style="flex:1;padding:10px;background:rgba(255,196,61,0.08);border-radius:8px;text-align:center;">
+              <b style="color:var(--amber);">Fermentación Alcohólica</b><br>
+              <span class="body-sm">Levaduras/bacterias<br>Piruvato → Etanol + CO₂</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card anim-4" style="max-width:880px;margin-top:12px;">
+        <div class="tag tag-amber">Rendimiento energético — oxidación completa de glucosa</div>
+        <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;justify-content:center;">
+          <div style="text-align:center;padding:10px 16px;background:rgba(0,229,196,0.08);border-radius:8px;">
+            <div class="body-sm">Glicólisis</div><div class="formula">2 NADH + 2 ATP</div>
+          </div>
+          <div style="text-align:center;padding:10px 16px;background:rgba(255,196,61,0.08);border-radius:8px;">
+            <div class="body-sm">Piruvato → Acetil-CoA</div><div class="formula">2 NADH → 5 ATP</div>
+          </div>
+          <div style="text-align:center;padding:10px 16px;background:rgba(179,136,255,0.08);border-radius:8px;">
+            <div class="body-sm">Ciclo de Krebs</div><div class="formula">6 NADH + 2 FADH₂ + 2 ATP</div>
+          </div>
+          <div style="text-align:center;padding:14px 20px;background:rgba(105,255,180,0.1);border-radius:8px;border:1px solid rgba(105,255,180,0.3);">
+            <div class="body-sm">TOTAL</div>
+            <div style="font-family:'Bebas Neue';font-size:2.2rem;color:var(--mint);">30–32 ATP</div>
+          </div>
+        </div>
+        <div class="body-sm" style="margin-top:8px;color:var(--muted);">2.5 ATP por NADH · 1.5 ATP por FADH₂</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 19: GLUCONEOGÉNESIS ═══════════════════════ -->
+    <div class="slide" data-topic="Gluconeogénesis">
+      <div class="slide-title anim-1" style="color:var(--lavender);">Gluconeogénesis</div>
+      <div class="slide-subtitle anim-2">Síntesis de novo de glucosa</div>
+      <div class="grid-2 anim-3" style="max-width:900px;align-items:start;">
+        <div class="card">
+          <div class="tag tag-lav">¿Qué es?</div>
+          <div class="body-sm" style="margin:8px 0 12px;">Síntesis de glucosa a partir de <b>precursores no glucídicos</b> cuando la dieta y glucógeno son insuficientes.<br><b>Va al revés de la glicólisis: Piruvato → Glucosa</b></div>
+          <div class="tag tag-amber" style="margin-bottom:8px;">Precursores (no son CH₂)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="pill pill-coral">Piruvato</span>
+            <span class="pill pill-amber">Lactato</span>
+            <span class="pill pill-teal">Glicerol</span>
+            <span class="pill pill-lav">Aminoácidos</span>
+          </div>
+          <div style="margin-top:12px;padding:10px;background:rgba(179,136,255,0.08);border-radius:8px;">
+            <div class="tag tag-lav">Órganos glucoformadores</div>
+            <div class="body-sm" style="margin-top:4px;"><b>Hígado</b> (principal) · <b>Riñón</b> (en menor grado)<br>Solo el hígado libera glucosa al ayuno (posee glucosa-6-fosfatasa)</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tag tag-teal">Reacciones clave (irreversibles)</div>
+          <div style="margin-top:8px;">
+            <div class="rxn-row" style="font-size:0.75rem;"><div class="rxn-box">Piruvato + CO₂ + ATP</div><div class="rxn-arrow">→</div><div class="rxn-box">Oxalacetato</div></div>
+            <div class="rxn-enzyme">(Piruvato carboxilasa)</div>
+            <div class="rxn-row" style="margin-top:6px;font-size:0.75rem;"><div class="rxn-box">Oxalacetato + GTP</div><div class="rxn-arrow">→</div><div class="rxn-box">Fosfoenolpiruvato + CO₂</div></div>
+            <div class="rxn-enzyme">(PEPCK — fosfoenolpiruvato carboxiquinasa)</div>
+            <div class="rxn-row" style="margin-top:6px;font-size:0.75rem;"><div class="rxn-box">Fructosa-1,6-biP + H₂O</div><div class="rxn-arrow">→</div><div class="rxn-box">Fructosa-6-P</div></div>
+            <div class="rxn-enzyme">(Fructosa-1,6-bifosfatasa)</div>
+            <div class="rxn-row" style="margin-top:6px;font-size:0.75rem;"><div class="rxn-box">Glucosa-6-P + H₂O</div><div class="rxn-arrow">→</div><div class="rxn-box">Glucosa</div></div>
+            <div class="rxn-enzyme">(Glucosa-6-fosfatasa — solo en hígado y riñón)</div>
+          </div>
+          <div class="exam-badge" style="font-size:0.75rem;margin-top:8px;">Lo que activa glicólisis, inhibe gluconeogénesis y viceversa</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 20: REGULACIÓN INSULINA/GLUCAGÓN ═══════════════════════ -->
+    <div class="slide" data-topic="Regulación Hormonal: Insulina vs Glucagón">
+      <div class="slide-title anim-1" style="color:var(--amber);">Regulación Hormonal</div>
+      <div class="slide-subtitle anim-2">Insulina vs Glucagón — el balance metabólico</div>
+      <div class="grid-2 anim-3" style="max-width:880px;align-items:start;">
+        <div class="card" style="border-color:rgba(0,229,196,0.3);">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(0,229,196,0.15);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">🍽️</div>
+            <div>
+              <div style="font-family:'Bebas Neue';font-size:1.4rem;color:var(--teal);">INSULINA</div>
+              <div class="body-sm">Aumenta tras la ingesta de alimentos</div>
+            </div>
+          </div>
+          <div class="tag tag-teal" style="margin-bottom:6px;">Estimula (glicólisis)</div>
+          <ul class="styled">
+            <li>Fosfofructoquinasa</li>
+            <li>Piruvato quinasa</li>
+            <li>Enzima bifuncional PFK-2/FBPasa-2</li>
+            <li>GLUT4 → capta glucosa en músculo/adiposo</li>
+          </ul>
+          <div class="tag tag-coral" style="margin-top:8px;margin-bottom:4px;">Inhibe (gluconeogénesis)</div>
+          <ul class="styled"><li>PEPCK · Fructosa-1,6-bifosfatasa</li></ul>
+        </div>
+        <div class="card" style="border-color:rgba(255,196,61,0.3);">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div style="width:40px;height:40px;border-radius:50%;background:rgba(255,196,61,0.15);display:flex;align-items:center;justify-content:center;font-size:1.4rem;">⏸️</div>
+            <div>
+              <div style="font-family:'Bebas Neue';font-size:1.4rem;color:var(--amber);">GLUCAGÓN</div>
+              <div class="body-sm">Aumenta en ayuno</div>
+            </div>
+          </div>
+          <div class="tag tag-amber" style="margin-bottom:6px;">Estimula (gluconeogénesis)</div>
+          <ul class="styled">
+            <li>PEPCK (fosfoenolpiruvato carboxiquinasa)</li>
+            <li>Fructosa-1,6-bifosfatasa</li>
+            <li>Fosforila (inactiva) piruvatoquinasa L</li>
+          </ul>
+          <div class="tag tag-coral" style="margin-top:8px;margin-bottom:4px;">Inhibe (glicólisis)</div>
+          <ul class="styled"><li>Fosfofructoquinasa · Piruvato quinasa · PFK-2</li></ul>
+        </div>
+      </div>
+      <div class="exam-badge anim-4" style="max-width:700px;margin-top:12px;font-size:0.78rem;">Lo positivo de un lado es negativo del otro. El hígado es el único que libera glucosa en ayuno (glucosa-6-fosfatasa)</div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 21: METABOLISMO DEL GLUCÓGENO ═══════════════════════ -->
+    <div class="slide" data-topic="Metabolismo del Glucógeno">
+      <div class="slide-title anim-1" style="color:var(--teal);">Metabolismo del Glucógeno</div>
+      <div class="slide-subtitle anim-2">Glucogenogénesis vs Glucogenólisis</div>
+      <div class="grid-2 anim-3" style="max-width:880px;align-items:start;">
+        <div class="card" style="border-color:rgba(0,229,196,0.25);">
+          <div class="tag tag-teal">🔨 Glucogenogénesis (post prandial)</div>
+          <div class="body-sm" style="margin:8px 0 10px;">Síntesis de glucógeno · Glucosa → Glucosa-1-fosfato → Glucógeno</div>
+          <div class="rxn-row" style="font-size:0.75rem;flex-direction:column;gap:4px;">
+            <div style="text-align:center;">Glucosa-6-P <span class="rxn-arrow">→</span> Glucosa-1-P <span style="font-size:0.7rem;color:var(--muted);">(fosfoglucomutasa)</span></div>
+            <div style="text-align:center;">Glucosa-1-P + UTP <span class="rxn-arrow">→</span> <span style="color:var(--teal);">UDP-Glucosa</span></div>
+            <div style="text-align:center;">UDP-Glc <span class="rxn-arrow">→</span> Glucógeno+1 <span style="font-size:0.7rem;color:var(--muted);">(glucógeno sintasa, enlaces α 1-4)</span></div>
+            <div style="text-align:center;color:var(--amber);">+ Enzima ramificante <span class="rxn-arrow">→</span> enlaces α 1-6</div>
+          </div>
+        </div>
+        <div class="card" style="border-color:rgba(255,196,61,0.25);">
+          <div class="tag tag-amber">💥 Glucogenólisis (ayuno)</div>
+          <div class="body-sm" style="margin:8px 0 10px;">Degradación del glucógeno → Glucosa-1-fosfato → Glucosa</div>
+          <div class="rxn-row" style="font-size:0.75rem;flex-direction:column;gap:4px;">
+            <div style="text-align:center;">Glucógeno <span class="rxn-arrow">→</span> Glucosa-1-P <span style="font-size:0.7rem;color:var(--muted);">(glucógeno fosforilasa, α 1-4)</span></div>
+            <div style="text-align:center;">+ Enzima desramificante <span class="rxn-arrow">→</span> rompe α 1-6</div>
+            <div style="text-align:center;">Glucosa-1-P <span class="rxn-arrow">→</span> Glucosa-6-P <span style="font-size:0.7rem;color:var(--muted);">(fosfoglucomutasa)</span></div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:8px;">
+            <div style="flex:1;padding:8px;background:rgba(0,229,196,0.07);border-radius:8px;text-align:center;">
+              <div class="body-sm"><b>Hígado</b><br>G-6-P → Glucosa libre (G6-fosfatasa)<br><span class="highlight-teal">Libera al torrente sanguíneo</span></div>
+            </div>
+            <div style="flex:1;padding:8px;background:rgba(255,196,61,0.07);border-radius:8px;text-align:center;">
+              <div class="body-sm"><b>Músculo</b><br>Sin G6-fosfatasa<br><span class="highlight">Uso propio (glicólisis)</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 22: CICLO DE CORI y OTROS SUSTRATOS ═══════════════════════ -->
+    <div class="slide" data-topic="Ciclo de Cori y Otros Sustratos">
+      <div class="slide-title anim-1" style="color:var(--coral);">Ciclo de Cori</div>
+      <div class="slide-subtitle anim-2">Integración músculo–hígado</div>
+      <div class="card glow-card anim-3" style="max-width:900px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;">
+          <div style="text-align:center;padding:14px 20px;background:rgba(255,196,61,0.08);border-radius:12px;border:1px solid rgba(255,196,61,0.2);">
+            <div style="font-weight:800;color:var(--amber);">MÚSCULO</div>
+            <div class="body-sm" style="margin-top:4px;">Glucosa → Piruvato<br>→ <b>Lactato</b> (anaerobiosis)</div>
+          </div>
+          <div style="font-size:2rem;color:var(--muted);">⇌</div>
+          <div style="text-align:center;padding:14px 20px;background:rgba(0,229,196,0.08);border-radius:12px;border:1px solid rgba(0,229,196,0.2);">
+            <div style="font-weight:800;color:var(--teal);">SANGRE</div>
+            <div class="body-sm" style="margin-top:4px;">Transporte de lactato</div>
+          </div>
+          <div style="font-size:2rem;color:var(--muted);">⇌</div>
+          <div style="text-align:center;padding:14px 20px;background:rgba(179,136,255,0.08);border-radius:12px;border:1px solid rgba(179,136,255,0.2);">
+            <div style="font-weight:800;color:var(--lavender);">HÍGADO</div>
+            <div class="body-sm" style="margin-top:4px;">Lactato → Piruvato<br>→ <b>Glucosa</b> (gluconeogénesis)</div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2 anim-4" style="max-width:900px;align-items:start;">
+        <div class="card">
+          <div class="tag tag-amber">Otros sustratos gluconeogénicos</div>
+          <div style="padding:6px;border-left:2px solid var(--amber);margin-top:8px;margin-bottom:6px;">
+            <b>Aminoácidos</b><br><span class="body-sm">Degradación → piruvato, oxalacetato, fumarato, succinil-CoA, α-cetoglutarato</span>
+          </div>
+          <div style="padding:6px;border-left:2px solid var(--teal);">
+            <b>Glicerol</b><br><span class="body-sm">Producto de degradación de TAG (ácidos grasos + glicerol)<br>Hígado: Glicerol → Glicerol-3P → DHAP (intermediario de glicólisis)<br><span class="highlight-teal">Glicerol-quinasa: solo en hígado</span></span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tag tag-coral">Fosfoglucomutasa</div>
+          <div style="margin-top:8px;">
+            <div style="padding:8px;background:rgba(255,107,107,0.07);border-radius:8px;margin-bottom:8px;">
+              <b>Músculo esquelético:</b><br>
+              <span class="body-sm">Glucosa-1-P ⇌ Glucosa-6-P → <b>glicólisis</b></span>
+            </div>
+            <div style="padding:8px;background:rgba(0,229,196,0.07);border-radius:8px;">
+              <b>Hígado:</b><br>
+              <span class="body-sm">Glucosa-6-P → Glucosa libre (vía G6-fosfatasa)<br>→ <b>libera glucosa a sangre</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 23: FRUCTOSA Y GALACTOSA ═══════════════════════ -->
+    <div class="slide" data-topic="Incorporación de Fructosa y Galactosa">
+      <div class="slide-title anim-1" style="color:var(--mint);">Fructosa & Galactosa</div>
+      <div class="slide-subtitle anim-2">Incorporación a la vía glucolítica</div>
+      <div class="grid-2 anim-3" style="max-width:880px;align-items:start;">
+        <div class="card">
+          <div class="tag tag-mint">🍯 Fructosa → Glicólisis</div>
+          <div style="margin-top:8px;">
+            <div class="rxn-row" style="font-size:0.75rem;flex-direction:column;gap:4px;">
+              <div>Fructosa + ATP <span class="rxn-arrow">→</span> Fructosa-1-P <span style="font-size:0.7rem;color:var(--muted);">(fructoquinasa)</span></div>
+              <div>Fructosa-1-P <span class="rxn-arrow">→</span> DHAP + Gliceraldehído <span style="font-size:0.7rem;color:var(--muted);">(fructosa-1-P aldolasa)</span></div>
+              <div>Gliceraldehído + ATP <span class="rxn-arrow">→</span> G3P <span style="font-size:0.7rem;color:var(--muted);">(triosa-quinasa)</span></div>
+            </div>
+            <div class="body-sm" style="margin-top:8px;color:var(--muted);">Se salta la regulación de la PFK-1 → no está regulada por el estado energético</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tag tag-amber">🥛 Galactosa → Glucosa</div>
+          <div style="margin-top:8px;">
+            <div class="rxn-row" style="font-size:0.75rem;flex-direction:column;gap:4px;">
+              <div>Galactosa + ATP <span class="rxn-arrow">→</span> Gal-1-P <span style="font-size:0.7rem;color:var(--muted);">(galactoquinasa)</span></div>
+              <div>Gal-1-P + UDP-Glc <span class="rxn-arrow">→</span> UDP-Gal + Glc-1-P</div>
+              <div>UDP-Gal <span class="rxn-arrow">→</span> UDP-Glc <span style="font-size:0.7rem;color:var(--muted);">(UDP-Gal epimerasa)</span></div>
+              <div>Glc-1-P <span class="rxn-arrow">→</span> Glc-6-P <span style="font-size:0.7rem;color:var(--muted);">(fosfoglucomutasa)</span></div>
+            </div>
+            <div class="body-sm" style="margin-top:8px;color:var(--amber);">Galactosemia: deficiencia de transferasa → acumulación de Gal-1-P → cataratas</div>
+          </div>
+        </div>
+      </div>
+      <div class="card anim-4" style="max-width:880px;margin-top:12px;">
+        <div class="tag tag-coral">Extra — composición de disacáridos</div>
+        <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap;">
+          <span class="pill pill-teal">Sacarosa = Glucosa + Fructosa</span>
+          <span class="pill pill-amber">Lactosa = Galactosa + Glucosa</span>
+          <span class="pill pill-lav">Maltosa = Glucosa + Glucosa</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 24: RESUMEN INTEGRADOR ═══════════════════════ -->
+    <div class="slide" data-topic="Resumen Integrador">
+      <div class="slide-title anim-1" style="color:var(--amber);">Resumen Integrador</div>
+      <div class="slide-subtitle anim-2">El metabolismo de la glucosa en perspectiva</div>
+      <div class="card glow-card anim-3" style="max-width:900px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+          <div style="padding:12px;background:rgba(0,229,196,0.07);border-radius:10px;text-align:center;border:1px solid rgba(0,229,196,0.15);">
+            <div style="font-family:'Bebas Neue';font-size:1.2rem;color:var(--teal);letter-spacing:1px;">GLICÓLISIS</div>
+            <div class="body-sm" style="margin-top:6px;">Glucosa → 2 Piruvato<br>10 reacciones<br>2 ATP netos<br>↑ por Insulina/AMP/F-2,6-biP<br>↓ por ATP/citrato</div>
+          </div>
+          <div style="padding:12px;background:rgba(255,196,61,0.07);border-radius:10px;text-align:center;border:1px solid rgba(255,196,61,0.15);">
+            <div style="font-family:'Bebas Neue';font-size:1.2rem;color:var(--amber);letter-spacing:1px;">GLUCONEOGÉNESIS</div>
+            <div class="body-sm" style="margin-top:6px;">Piruvato → Glucosa<br>↑ por Glucagón<br>Hígado + riñón<br>Precursores: lactato,<br>AA, glicerol</div>
+          </div>
+          <div style="padding:12px;background:rgba(179,136,255,0.07);border-radius:10px;text-align:center;border:1px solid rgba(179,136,255,0.15);">
+            <div style="font-family:'Bebas Neue';font-size:1.2rem;color:var(--lavender);letter-spacing:1px;">GLUCÓGENO</div>
+            <div class="body-sm" style="margin-top:6px;">Post prandial: síntesis<br>Ayuno: degradación<br>Hígado → sangre<br>Músculo → uso propio<br>Dura 24 h</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+          <div style="padding:10px;background:rgba(105,255,180,0.07);border-radius:10px;border:1px solid rgba(105,255,180,0.15);text-align:center;">
+            <div style="font-family:'Bebas Neue';font-size:1.1rem;color:var(--mint);">CICLO DE KREBS + FOSFORILACIÓN OXIDATIVA</div>
+            <div class="body-sm" style="margin-top:4px;">Acetil-CoA → 30–32 ATP total · CO₂ + H₂O</div>
+          </div>
+          <div style="padding:10px;background:rgba(255,107,107,0.07);border-radius:10px;border:1px solid rgba(255,107,107,0.15);text-align:center;">
+            <div style="font-family:'Bebas Neue';font-size:1.1rem;color:var(--coral);">IMPORTANCIA DENTAL 🦷</div>
+            <div class="body-sm" style="margin-top:4px;">CHO → biopelícula bacteriana → caries<br>Son los principales productores cariogénicos</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════ SLIDE 25: FIN ═══════════════════════ -->
+    <div class="slide" id="slide-final" data-topic="Fin — ¡Tú puedes, Joe!">
+      <div class="bg-deco">
+        <div class="bg-blob" style="width:400px;height:400px;background:#00e5c4;bottom:-80px;right:-60px;opacity:0.1;"></div>
+        <div class="bg-blob" style="width:300px;height:300px;background:#ffc43d;top:-60px;left:-40px;opacity:0.1;"></div>
+      </div>
+      <div class="hex-grid"></div>
+      <div class="anim-1" style="text-align:center;">
+        <div style="font-size:3rem;margin-bottom:10px;">🦷✨</div>
+        <div class="hero-title" style="font-size:clamp(2.5rem,6vw,4.5rem);">¡VAMOS FLACA<br>TÚ PUEDES!</div>
+        <div style="font-size:0.9rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-top:12px;">Ya falta menos · Bioquímica · Duglaris Ron</div>
+      </div>
+      <div class="anim-2" style="margin-top:30px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <span class="pill pill-teal">✓ Monosacáridos</span>
+        <span class="pill pill-amber">✓ Isómeros</span>
+        <span class="pill pill-coral">✓ Ciclización</span>
+        <span class="pill pill-lav">✓ Disacáridos</span>
+        <span class="pill pill-mint">✓ Polisacáridos</span>
+        <span class="pill pill-blue">✓ Digestión</span>
+        <span class="pill pill-teal">✓ GLUTs</span>
+        <span class="pill pill-amber">✓ Glicólisis</span>
+        <span class="pill pill-coral">✓ Gluconeogénesis</span>
+        <span class="pill pill-lav">✓ Glucógeno</span>
+        <span class="pill pill-mint">✓ Ciclo de Cori</span>
+        <span class="pill pill-blue">✓ Regulación hormonal</span>
+      </div>
+      <div class="anim-3" style="margin-top:24px;font-size:0.8rem;color:var(--muted);text-align:center;">
+        Prof. Jorge Ñañez &mdash; Odontología · Primer Año
+      </div>
+    </div>
+
+  </div><!-- /slides -->
+
+  <!-- CONTROLS -->
+  <div id="controls">
+    <button class="ctrl-btn" id="prev-btn" title="Anterior">◀</button>
+    <button class="ctrl-btn" id="play-btn" title="Reproducir">▶</button>
+    <button class="ctrl-btn" id="next-btn" title="Siguiente">▶▶</button>
+    <div id="timer-ring">
+      <svg width="42" height="42" viewBox="0 0 42 42">
+        <circle cx="21" cy="21" r="17.5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+        <circle id="timer-arc" cx="21" cy="21" r="17.5" fill="none" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span id="topic-label">Título</span>
+    <select id="speed-select" title="Velocidad">
+      <option value="8000">Normal</option>
+      <option value="5000">Rápido</option>
+      <option value="12000">Lento</option>
+      <option value="20000">Muy lento</option>
+    </select>
+    <span id="slide-counter">1 / 26</span>
+  </div>
+</div><!-- /player -->
+
+<div id="thumb-strip"></div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let current = 0;
+let playing = true;
+let timer = null;
+let elapsed = 0;
+let rafId = null;
+let startTime = null;
+let duration = 8000;
+
+const progressFill = document.getElementById('progress-fill');
+const playBtn = document.getElementById('play-btn');
+const timerArc = document.getElementById('timer-arc');
+const slideCounter = document.getElementById('slide-counter');
+const topicLabel = document.getElementById('topic-label');
+const speedSelect = document.getElementById('speed-select');
+const thumbStrip = document.getElementById('thumb-strip');
+const circumference = 2 * Math.PI * 17.5;
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'thumb-dot' + (i === 0 ? ' cur' : '');
+  d.title = slides[i].dataset.topic || ('Slide ' + (i + 1));
+  d.addEventListener('click', () => goTo(i));
+  thumbStrip.appendChild(d);
+});
+
+function updateDots() {
+  thumbStrip.querySelectorAll('.thumb-dot').forEach((d, i) => {
+    d.classList.toggle('cur', i === current);
+  });
+}
+
+function updateHUD() {
+  slideCounter.textContent = (current + 1) + ' / ' + total;
+  topicLabel.textContent = slides[current].dataset.topic || '';
+  progressFill.style.width = ((current / (total - 1)) * 100) + '%';
+  updateDots();
+}
+
+function goTo(idx) {
+  if (idx === current) return;
+  clearRaf();
+  slides[current].classList.remove('active');
+  slides[current].classList.add('exit');
+  setTimeout(() => slides[Math.max(0, idx - (idx > current ? 0 : 0))].classList.remove('exit'), 600);
+  // remove exit from old
+  const old = current;
+  setTimeout(() => slides[old].classList.remove('exit'), 600);
+
+  current = Math.max(0, Math.min(total - 1, idx));
+  slides[current].classList.add('active');
+  updateHUD();
+  if (playing) startRaf();
+}
+
+function next() { if (current < total - 1) goTo(current + 1); else { playing = false; playBtn.textContent = '▶'; clearRaf(); } }
+function prev() { if (current > 0) goTo(current - 1); }
+
+document.getElementById('next-btn').addEventListener('click', () => { goTo(Math.min(total - 1, current + 1)); });
+document.getElementById('prev-btn').addEventListener('click', () => { goTo(Math.max(0, current - 1)); });
+
+playBtn.addEventListener('click', () => {
+  playing = !playing;
+  playBtn.textContent = playing ? '⏸' : '▶';
+  if (playing) startRaf(); else clearRaf();
+});
+
+speedSelect.addEventListener('change', e => {
+  duration = parseInt(e.target.value);
+  if (playing) { clearRaf(); startRaf(); }
+});
+
+function clearRaf() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  startTime = null;
+}
+
+function startRaf() {
+  clearRaf();
+  startTime = performance.now();
+  rafId = requestAnimationFrame(tick);
+}
+
+function tick(now) {
+  if (!startTime) startTime = now;
+  const elapsed = now - startTime;
+  const pct = Math.min(elapsed / duration, 1);
+  // update arc
+  timerArc.style.strokeDashoffset = circumference * (1 - pct);
+  timerArc.style.strokeDasharray = circumference;
+  if (pct >= 1) {
+    next();
+  } else {
+    rafId = requestAnimationFrame(tick);
+  }
+}
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(Math.min(total - 1, current + 1)); }
+  else if (e.key === 'ArrowLeft') goTo(Math.max(0, current - 1));
+  else if (e.key === 'p' || e.key === 'P') playBtn.click();
+});
+
+// Show/hide thumb strip on hover over controls
+document.getElementById('controls').addEventListener('mouseenter', () => thumbStrip.classList.add('show'));
+document.getElementById('controls').addEventListener('mouseleave', () => thumbStrip.classList.remove('show'));
+
+// Init
+playBtn.textContent = '⏸';
+updateHUD();
+startRaf();
+</script>
+</body>
+</html>
